@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Razão Aberta — Copiloto Contábil da Reforma Tributária</title>
+  <link rel="stylesheet" href="/static/css/tokens.css" />
+  <link rel="stylesheet" href="/static/css/layout.css" />
+  <link rel="stylesheet" href="/static/css/components.css" />
+  <link rel="stylesheet" href="/static/css/print.css" media="print" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Navegação principal">
+      <div class="sidebar-brand">
+        <div class="brand-mark" aria-hidden="true">RA</div>
+        <div>
+          <div class="brand-title">Razão Aberta</div>
+          <div class="brand-subtitle">Copiloto da Reforma</div>
+        </div>
+      </div>
+
+      <div class="sidebar-section-label">Dia a Dia</div>
+      <nav class="sidebar-nav">
+        <a href="#painel" class="nav-link" data-route="painel">
+          <span class="nav-icon" aria-hidden="true">◈</span>
+          <span>Painel</span>
+        </a>
+        <a href="#fatos" class="nav-link" data-route="fatos">
+          <span class="nav-icon" aria-hidden="true">＋</span>
+          <span>Registrar Fato</span>
+        </a>
+        <a href="#radar" class="nav-link" data-route="radar">
+          <span class="nav-icon" aria-hidden="true">⇄</span>
+          <span>Radar do Regime</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-section-label">Livros &amp; Demonstrações</div>
+      <nav class="sidebar-nav">
+        <a href="#diario" class="nav-link" data-route="diario">
+          <span class="nav-icon" aria-hidden="true">▤</span>
+          <span>Diário sem Rasura</span>
+        </a>
+        <a href="#razao" class="nav-link" data-route="razao">
+          <span class="nav-icon" aria-hidden="true">▥</span>
+          <span>Razão por Conta</span>
+        </a>
+        <a href="#balanco" class="nav-link" data-route="balanco">
+          <span class="nav-icon" aria-hidden="true">⚖</span>
+          <span>Balanço Patrimonial</span>
+        </a>
+        <a href="#dre" class="nav-link" data-route="dre">
+          <span class="nav-icon" aria-hidden="true">◔</span>
+          <span>DRE &amp; Indicadores</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-section-label">Estrutura</div>
+      <nav class="sidebar-nav">
+        <a href="#plano-contas" class="nav-link" data-route="plano-contas">
+          <span class="nav-icon" aria-hidden="true">☰</span>
+          <span>Plano de Contas &amp; NCM</span>
+        </a>
+        <a href="#sistema" class="nav-link" data-route="sistema">
+          <span class="nav-icon" aria-hidden="true">⚙</span>
+          <span>Empresas &amp; Sistema</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-pitch">
+          “Imposto novo, conta certa: razão aberta para o comércio do Vale do Mucuri.”
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm full-width" id="btnOpenLogin">
+          Sessão / Login Demo
+        </button>
+      </div>
+    </aside>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button
+            type="button"
+            class="btn btn-ghost btn-icon mobile-menu-btn"
+            id="btnToggleSidebar"
+            aria-label="Abrir menu"
+          >
+            ☰
+          </button>
+          <div class="equation-bar" id="topbarEquation" aria-live="polite">
+            <span class="eq-label">Ativo = Passivo + PL</span>
+            <span class="eq-values">Carregando...</span>
+          </div>
+        </div>
+
+        <div class="topbar-controls">
+          <label class="select-inline" title="Empresa ativa">
+            <span class="sr-only">Empresa ativa</span>
+            <select id="selectEmpresaAtiva" class="input-sm"></select>
+          </label>
+
+          <label class="toggle-chip" title="Exibe partidas em Débito e Crédito e códigos referenciais RFB">
+            <input type="checkbox" id="toggleModoContador" />
+            <span>Modo Contador</span>
+          </label>
+
+          <label class="toggle-chip toggle-banca" title="Usa apenas cache SQLite offline sem depender de internet">
+            <input type="checkbox" id="toggleModoBanca" />
+            <span>Modo Banca Offline</span>
+          </label>
+
+          <button type="button" class="btn btn-ghost btn-sm" id="btnToggleTheme" title="Alternar tema claro/escuro">
+            ◐ Tema
+          </button>
+        </div>
+      </header>
+
+      <div class="print-header">
+        <strong id="printEmpresaNome">Razão Aberta</strong>
+        <span id="printEmpresaMeta"></span>
+      </div>
+
+      <main class="page-content" id="appView" tabindex="-1">
+        <div class="loading-state">Carregando Razão Aberta...</div>
+      </main>
+    </div>
+  </div>
+
+  <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Dialog nativo para confirmações e login opcional -->
+  <dialog id="confirmDialog" class="modal-dialog">
+    <form method="dialog" class="modal-card">
+      <h3 id="confirmDialogTitle">Confirmar ação</h3>
+      <p id="confirmDialogMessage"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="confirmDialogCancel">Cancelar</button>
+        <button type="button" class="btn btn-danger" id="confirmDialogOk">Confirmar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="loginDialog" class="modal-dialog">
+    <form id="loginForm" class="modal-card">
+      <div class="modal-header-row">
+        <h3>Acesso ao Razão Aberta</h3>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnCloseLogin">✕</button>
+      </div>
+      <p class="muted-text">
+        Credenciais de demonstração (senha protegida por hash PBKDF2-SHA256):
+        <code>marina@razaoaberta.local</code> / <code>demo123</code>
+      </p>
+      <div class="form-grid">
+        <label class="field">
+          <span>E-mail</span>
+          <input type="email" id="loginEmail" value="marina@razaoaberta.local" required />
+        </label>
+        <label class="field">
+          <span>Senha</span>
+          <input type="password" id="loginSenha" value="demo123" required />
+        </label>
+      </div>
+      <div id="loginStatusMsg" class="muted-text" style="margin-top: 8px;"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="btnLogout">Sair</button>
+        <button type="submit" class="btn btn-primary">Entrar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="/static/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# Banco de dados local gerado em tempo de execução
+data/*.db
+data/*.db-wal
+data/*.db-shm
+
+# Variáveis de ambiente e segredos locais
+.env
+.env.local
+
+# Editores / SO
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
